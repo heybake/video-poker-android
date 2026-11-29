@@ -9,7 +9,8 @@ enum class CardDeck(
     val assetFolder: String
 ) {
     MODERN("modern", "Modern Crest", "Custom court & crest back", "cards"),
-    VINTAGE_CREST("vintage_crest", "Vintage Crest", "Traditional court & lattice back", "cards_classic");
+    VINTAGE_CREST("vintage_crest", "Vintage Crest", "Traditional court & lattice back", "cards_classic"),
+    MIRROR_CREST("mirror_crest", "Mirror Crest", "Reversible court & sphere back", "cards_mirror");
 
     companion object {
         fun fromId(id: String?): CardDeck =

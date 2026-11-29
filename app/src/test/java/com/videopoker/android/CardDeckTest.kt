@@ -14,6 +14,7 @@ class CardDeckTest {
     fun fromIdResolvesKnownAndFallsBackToModern() {
         assertEquals(CardDeck.MODERN, CardDeck.fromId("modern"))
         assertEquals(CardDeck.VINTAGE_CREST, CardDeck.fromId("vintage_crest"))
+        assertEquals(CardDeck.MIRROR_CREST, CardDeck.fromId("mirror_crest"))
         assertEquals(CardDeck.MODERN, CardDeck.fromId(null))
         assertEquals(CardDeck.MODERN, CardDeck.fromId("unknown_deck"))
     }
@@ -126,6 +127,28 @@ class CardDeckTest {
                 "Expected red and black Modern Crest $rank artwork to differ cleanly",
                 artBayDiffCount(club, heart) > 5_000
             )
+        }
+    }
+
+    @Test
+    fun mirrorCrestCardsAndBackHaveStandardSize() {
+        val assetsRoot = listOf(
+            File("src/main/assets"),
+            File("app/src/main/assets")
+        ).firstOrNull { it.isDirectory }
+            ?: error("Could not locate Android assets directory")
+
+        val mirrorDir = File(assetsRoot, CardDeck.MIRROR_CREST.assetFolder)
+        val back = ImageIO.read(File(mirrorDir, "back.png"))
+        assertEquals(450, back.width)
+        assertEquals(630, back.height)
+
+        for (rank in listOf("A", "K", "Q", "J")) {
+            for (suit in listOf("c", "s", "h", "d")) {
+                val img = ImageIO.read(File(mirrorDir, "$rank$suit.png"))
+                assertEquals(450, img.width)
+                assertEquals(630, img.height)
+            }
         }
     }
 }

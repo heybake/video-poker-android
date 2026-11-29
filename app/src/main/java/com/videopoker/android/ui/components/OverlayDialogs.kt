@@ -1163,85 +1163,90 @@ private fun OptionsLookPane(
             fontSize = (10.5f * scale).sp,
             fontWeight = FontWeight.Bold
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy((8f * scale).dp)
-        ) {
-            CardDeck.entries.forEach { cardDeck ->
-                val isCur = (state.currentCardDeck == cardDeck)
-                val backBmp = remember(cardDeck) {
-                    try {
-                        context.assets.open("${cardDeck.assetFolder}/back.png").use {
-                            BitmapFactory.decodeStream(it)?.asImageBitmap()
+        CardDeck.entries.chunked(2).forEach { rowDecks ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy((8f * scale).dp)
+            ) {
+                rowDecks.forEach { cardDeck ->
+                    val isCur = (state.currentCardDeck == cardDeck)
+                    val backBmp = remember(cardDeck) {
+                        try {
+                            context.assets.open("${cardDeck.assetFolder}/back.png").use {
+                                BitmapFactory.decodeStream(it)?.asImageBitmap()
+                            }
+                        } catch (_: Exception) {
+                            null
                         }
-                    } catch (_: Exception) {
-                        null
                     }
-                }
-                val aceBmp = remember(cardDeck) {
-                    try {
-                        context.assets.open("${cardDeck.assetFolder}/As.png").use {
-                            BitmapFactory.decodeStream(it)?.asImageBitmap()
+                    val aceBmp = remember(cardDeck) {
+                        try {
+                            context.assets.open("${cardDeck.assetFolder}/As.png").use {
+                                BitmapFactory.decodeStream(it)?.asImageBitmap()
+                            }
+                        } catch (_: Exception) {
+                            null
                         }
-                    } catch (_: Exception) {
-                        null
                     }
-                }
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(pillCorner))
-                        .background(if (isCur) palette.goldColor else Color(0x22FFFFFF))
-                        .border(
-                            width = 1.dp,
-                            color = if (isCur) Color.White else Color(0x44FFFFFF),
-                            shape = RoundedCornerShape(pillCorner)
-                        )
-                        .clickable { onCardDeckSelect(cardDeck) }
-                        .padding(horizontal = (8f * scale).dp, vertical = (6f * scale).dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy((6f * scale).dp)
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy((3f * scale).dp)) {
-                        if (backBmp != null) {
-                            Image(
-                                bitmap = backBmp,
-                                contentDescription = "${cardDeck.displayName} back",
-                                modifier = Modifier
-                                    .size(width = (22f * scale).dp, height = (31f * scale).dp)
-                                    .clip(RoundedCornerShape((3f * scale).dp))
-                                    .border(0.75.dp, Color(0xFF222222), RoundedCornerShape((3f * scale).dp))
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(pillCorner))
+                            .background(if (isCur) palette.goldColor else Color(0x22FFFFFF))
+                            .border(
+                                width = 1.dp,
+                                color = if (isCur) Color.White else Color(0x44FFFFFF),
+                                shape = RoundedCornerShape(pillCorner)
+                            )
+                            .clickable { onCardDeckSelect(cardDeck) }
+                            .padding(horizontal = (8f * scale).dp, vertical = (6f * scale).dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy((6f * scale).dp)
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy((3f * scale).dp)) {
+                            if (backBmp != null) {
+                                Image(
+                                    bitmap = backBmp,
+                                    contentDescription = "${cardDeck.displayName} back",
+                                    modifier = Modifier
+                                        .size(width = (22f * scale).dp, height = (31f * scale).dp)
+                                        .clip(RoundedCornerShape((3f * scale).dp))
+                                        .border(0.75.dp, Color(0xFF222222), RoundedCornerShape((3f * scale).dp))
+                                )
+                            }
+                            if (aceBmp != null) {
+                                Image(
+                                    bitmap = aceBmp,
+                                    contentDescription = "${cardDeck.displayName} Ace of Spades",
+                                    modifier = Modifier
+                                        .size(width = (22f * scale).dp, height = (31f * scale).dp)
+                                        .clip(RoundedCornerShape((3f * scale).dp))
+                                        .border(0.75.dp, Color(0xFF222222), RoundedCornerShape((3f * scale).dp))
+                                )
+                            }
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy((1f * scale).dp)) {
+                            Text(
+                                text = cardDeck.displayName,
+                                color = if (isCur) Color(0xFF14100A) else Color(0xFFF5F0E6),
+                                fontSize = (10.5f * scale).sp,
+                                fontWeight = FontWeight.Black,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = cardDeck.subtitle,
+                                color = if (isCur) Color(0xFF332917) else Color(0xCCDFD8CC),
+                                fontSize = (8.5f * scale).sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
-                        if (aceBmp != null) {
-                            Image(
-                                bitmap = aceBmp,
-                                contentDescription = "${cardDeck.displayName} Ace of Spades",
-                                modifier = Modifier
-                                    .size(width = (22f * scale).dp, height = (31f * scale).dp)
-                                    .clip(RoundedCornerShape((3f * scale).dp))
-                                    .border(0.75.dp, Color(0xFF222222), RoundedCornerShape((3f * scale).dp))
-                            )
-                        }
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy((1f * scale).dp)) {
-                        Text(
-                            text = cardDeck.displayName,
-                            color = if (isCur) Color(0xFF14100A) else Color(0xFFF5F0E6),
-                            fontSize = (10.5f * scale).sp,
-                            fontWeight = FontWeight.Black,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = cardDeck.subtitle,
-                            color = if (isCur) Color(0xFF332917) else Color(0xCCDFD8CC),
-                            fontSize = (8.5f * scale).sp,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+                }
+                repeat(2 - rowDecks.size) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }
