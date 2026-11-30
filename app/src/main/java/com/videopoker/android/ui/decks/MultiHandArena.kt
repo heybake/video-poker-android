@@ -931,7 +931,7 @@ private fun UniformWinBadge(
                 .fillMaxHeight()
                 .background(
                     Brush.verticalGradient(
-                        listOf(palette.dealButtonBgStart, palette.dealButtonBgEnd)
+                        listOf(palette.winBadgeBgStart, palette.winBadgeBgEnd)
                     )
                 )
                 .padding(horizontal = 3.dp),
@@ -939,7 +939,7 @@ private fun UniformWinBadge(
         ) {
             Text(
                 text = rankName,
-                color = palette.dealButtonTextColor,
+                color = palette.winBadgeTextColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = TextStyle(

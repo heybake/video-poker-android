@@ -327,12 +327,15 @@ private fun HoldChoiceRow(
             .fillMaxWidth()
             .height(rowHeight)
             .clip(RoundedCornerShape(rowRadius))
-            .background(if (isTop) palette.goldColor.copy(alpha = 0.14f) else Color(0x18FFFFFF))
+            .background(
+                if (isTop) palette.topHoldRowBg ?: palette.goldColor.copy(alpha = 0.14f)
+                else Color(0x18FFFFFF)
+            )
             .border(
                 width = if (isPlayerHold) 1.5.dp else 1.dp,
                 color = when {
                     isPlayerHold -> Color(0xFF43C96C)
-                    isTop -> palette.goldColor.copy(alpha = 0.55f)
+                    isTop -> palette.topHoldRowBorder ?: palette.goldColor.copy(alpha = 0.55f)
                     else -> Color(0x28FFFFFF)
                 },
                 shape = RoundedCornerShape(rowRadius)
@@ -966,13 +969,17 @@ private fun MultiHandHoldRow(
     val badgeTextColor = if (badgeColor.luminance() < 0.4f) Color.White else Color(0xFF14100A)
     val rowRadius = (5f * rowScale).dp
     val rowBg = when {
-        isTop -> if (isLightPanel) Color(0xFFE6C99A) else palette.goldColor.copy(alpha = 0.14f)
+        isTop -> when {
+            palette.topHoldRowBg != null -> palette.topHoldRowBg
+            isLightPanel -> Color(0xFFE6C99A)
+            else -> palette.goldColor.copy(alpha = 0.14f)
+        }
         isLightPanel -> Color(0x16000000)
         else -> Color(0x18FFFFFF)
     }
     val rowBorder = when {
         isPlayerHold -> Color(0xFF43C96C)
-        isTop -> palette.goldColor.copy(alpha = 0.65f)
+        isTop -> palette.topHoldRowBorder ?: palette.goldColor.copy(alpha = 0.65f)
         isLightPanel -> Color(0x336E4F16)
         else -> Color(0x28FFFFFF)
     }

@@ -151,6 +151,7 @@ fun MainScreen(viewModel: GameViewModel) {
             ) {
                 StartupSplashScreen(
                     gamesReady = state.allGames.isNotEmpty(),
+                    palette = palette,
                     onDismiss = viewModel::dismissSplash
                 )
             }

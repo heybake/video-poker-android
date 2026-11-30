@@ -28,7 +28,8 @@ enum class AppTheme(val id: String, val displayName: String) {
     PENTHOUSE("penthouse", "Penthouse Lounge"),
     AUTUMN("autumn", "Autumn Filigree"),
     PARCHMENT("parchment", "Parchment & Ember"),
-    RUBY("ruby", "Ruby Heirloom")
+    RUBY("ruby", "Ruby Heirloom"),
+    BLACK("black", "Classic Black")
 }
 
 data class ThemePalette(
@@ -84,7 +85,15 @@ data class ThemePalette(
     val splitPayValueBgEnd: Color = coinBgEnd,
     val splitPayValueTextColor: Color = coinTextColor,
     val overlayTextColor: Color = Color(0xFFF5F0E6),
-    val overlayTextDimColor: Color = Color(0xFFD6CEC0)
+    val overlayTextDimColor: Color = Color(0xFFD6CEC0),
+    val topHoldRowBg: Color? = null,
+    val topHoldRowBorder: Color? = null,
+    val winBadgeBgStart: Color = dealButtonBgStart,
+    val winBadgeBgEnd: Color = dealButtonBgEnd,
+    val winBadgeTextColor: Color = dealButtonTextColor,
+    val betButtonBgStart: Color = buttonBgStart,
+    val betButtonBgEnd: Color = buttonBgEnd,
+    val betButtonBorderColor: Color = buttonBorderColor
 )
 
 object ThemeManager {
@@ -450,6 +459,70 @@ object ThemeManager {
         footerVersionColor = Color(0xFF4A3D26)
     )
 
+    val BlackPalette = ThemePalette(
+        theme = AppTheme.BLACK,
+        swatchColor = Color(0xFF0B0A0D),
+        backgroundColor = Color(0xFF17141A),
+        backgroundColorEnd = Color(0xFF0B0A0D),
+        feltColor = Color(0xFF0D2019),
+        feltColorEnd = Color(0xFF091611),
+        railBorderColor = Color(0xFFD4AA5A),
+        panelColor = Color(0xFF0B0A0D),
+        panelBorderColor = Color(0xFFD4AA5A),
+        panelBorderSecondary = Color(0xFF8A6D00),
+        goldColor = Color(0xFFD4AA5A),
+        accentColor = Color(0xFFF4EAD2),
+        textColor = Color(0xFFF4EAD2),
+        textDimColor = Color(0xFFB8A880),
+        payTableTextColor = Color(0xFFF4EAD2),
+        payTableGridColor = Color(0x44D4AA5A),
+        payTableActiveColBg = Color(0xFFC4000B),
+        payTableActiveColText = Color(0xFFFFFFFF),
+        winRowBg = Color(0xFFF2CF1B),
+        winRowText = Color(0xFF201800),
+        plaqueBgStart = Color(0xFFB0222B),
+        plaqueBgEnd = Color(0xFF8A161E),
+        plaqueTextColor = Color(0xFFFFFFFF),
+        plaqueBorder = Color(0xFFD4AA5A),
+        heldTagBgStart = Color(0xFF9B1C24),
+        heldTagBgEnd = Color(0xFF8A161E),
+        heldTagTextColor = Color(0xFFFFFFFF),
+        heldTagBorder = Color(0xFFD4AA5A),
+        buttonBgStart = Color(0xFFFFE44D),
+        buttonBgEnd = Color(0xFFF2CF1B),
+        buttonTextColor = Color(0xFF201800),
+        buttonBorderColor = Color(0xFF8A6D00),
+        dealButtonBgStart = Color(0xFFFFE44D),
+        dealButtonBgEnd = Color(0xFFF2CF1B),
+        dealButtonTextColor = Color(0xFF201800),
+        dealButtonBorderColor = Color(0xFF8A6D00),
+        statusLabelColor = Color(0xFFD4AA5A),
+        statusValueColor = Color(0xFFF4EAD2),
+        footerTextColor = Color(0xFFB8A880),
+        soundIconColor = Color(0xFFFFFFFF),
+        choice1Color = Color(0xFFF3DC9A),
+        choice2Color = Color(0xFF8DE0D2),
+        choice3Color = Color(0xFFE4E0D6),
+        overlayBgColor = Color(0xFF121015),
+        footerVersionColor = Color(0xFFD4AA5A),
+        coinBgStart = Color(0xFFFFF2A0),
+        coinBgEnd = Color(0xFFE5B800),
+        coinTextColor = Color(0xFF3A2A00),
+        splitPayValueBgStart = Color(0xFFFFE44D),
+        splitPayValueBgEnd = Color(0xFFF2CF1B),
+        splitPayValueTextColor = Color(0xFF201800),
+        overlayTextColor = Color(0xFFF4EAD2),
+        overlayTextDimColor = Color(0xFFB8A880),
+        topHoldRowBg = Color(0xFF000030),
+        topHoldRowBorder = Color(0xFFD4AA5A),
+        winBadgeBgStart = Color(0xFF9B1C24),
+        winBadgeBgEnd = Color(0xFF8A161E),
+        winBadgeTextColor = Color(0xFFFFFFFF),
+        betButtonBgStart = Color(0xFFF2F3F6),
+        betButtonBgEnd = Color(0xFFDCDDE2),
+        betButtonBorderColor = Color(0xFF6C707A)
+    )
+
     fun getPalette(theme: AppTheme): ThemePalette {
         return when (theme) {
             AppTheme.BRASS -> BrassPalette
@@ -460,6 +533,7 @@ object ThemeManager {
             AppTheme.AUTUMN -> AutumnPalette
             AppTheme.PARCHMENT -> ParchmentPalette
             AppTheme.RUBY -> RubyPalette
+            AppTheme.BLACK -> BlackPalette
         }
     }
 }

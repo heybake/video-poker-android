@@ -40,7 +40,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.videopoker.android.R
+import com.videopoker.android.ui.theme.AppTheme
 import com.videopoker.android.ui.theme.LocalResponsiveMetrics
+import com.videopoker.android.ui.theme.ThemePalette
 import kotlinx.coroutines.delay
 
 const val SPLASH_SUBTITLE = "STRATEGIC TRAINER"
@@ -74,6 +76,7 @@ fun calculateSplashLayoutMetrics(
 @Composable
 fun StartupSplashScreen(
     gamesReady: Boolean,
+    palette: ThemePalette? = null,
     onDismiss: () -> Unit
 ) {
     val metrics = LocalResponsiveMetrics.current
@@ -106,9 +109,11 @@ fun StartupSplashScreen(
         }
     }
 
-    val goldAccent = Color(0xFFD4AF37)
-    val brightChampagne = Color(0xFFFFF3D4)
-    val subtleGold = Color(0xFFE5C478)
+    val isClassicBlack = palette?.theme == AppTheme.BLACK
+    val goldAccent = if (isClassicBlack) Color(0xFFD4AA5A) else Color(0xFFD4AF37)
+    val brightChampagne = if (isClassicBlack) Color(0xFFF4EAD2) else Color(0xFFFFF3D4)
+    val subtleGold = if (isClassicBlack) Color(0xFFD4AA5A) else Color(0xFFE5C478)
+    val crestBgColor = if (isClassicBlack) Color(0xF00B0A0D) else Color(0xEB150508)
     val s = splashMetrics.scale
 
     // Transparent overlay so the live running game table shows right through behind the characters
@@ -172,7 +177,7 @@ fun StartupSplashScreen(
                 .padding(top = (splashMetrics.borderInsetDp + 8f * s).dp)
                 .graphicsLayer { alpha = entranceProgress.value.coerceIn(0f, 1f) }
                 .background(
-                    color = Color(0xEB150508),
+                    color = crestBgColor,
                     shape = RoundedCornerShape((20f * s).dp)
                 )
                 .border(

@@ -1112,7 +1112,7 @@ private fun OptionsLookPane(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy((6f * scale).dp)
         ) {
-            AppTheme.entries.chunked(4).forEach { rowThemes ->
+            AppTheme.entries.chunked(3).forEach { rowThemes ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy((6f * scale).dp)
@@ -1148,7 +1148,7 @@ private fun OptionsLookPane(
                             )
                         }
                     }
-                    repeat(4 - rowThemes.size) {
+                    repeat(3 - rowThemes.size) {
                         Spacer(modifier = Modifier.weight(1f))
                     }
                 }

@@ -301,6 +301,9 @@ fun BottomDeck(
                 scale = scale,
                 palette = palette,
                 enabled = betweenHands,
+                bgStart = palette.betButtonBgStart,
+                bgEnd = palette.betButtonBgEnd,
+                borderColor = palette.betButtonBorderColor,
                 onClick = onBetOne
             )
 
@@ -311,6 +314,9 @@ fun BottomDeck(
                 scale = scale,
                 palette = palette,
                 enabled = betweenHands,
+                bgStart = palette.betButtonBgStart,
+                bgEnd = palette.betButtonBgEnd,
+                borderColor = palette.betButtonBorderColor,
                 onClick = onBetMax
             )
 
@@ -442,6 +448,9 @@ fun ActionButton(
     scale: Float = 1f,
     palette: ThemePalette,
     enabled: Boolean = true,
+    bgStart: Color = palette.buttonBgStart,
+    bgEnd: Color = palette.buttonBgEnd,
+    borderColor: Color = palette.buttonBorderColor,
     onClick: () -> Unit
 ) {
     val radius = (5f * scale).dp
@@ -454,10 +463,10 @@ fun ActionButton(
             .clip(RoundedCornerShape(radius))
             .background(
                 Brush.verticalGradient(
-                    listOf(palette.buttonBgStart, palette.buttonBgEnd)
+                    listOf(bgStart, bgEnd)
                 )
             )
-            .border(1.dp, palette.buttonBorderColor, RoundedCornerShape(radius))
+            .border(1.dp, borderColor, RoundedCornerShape(radius))
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
