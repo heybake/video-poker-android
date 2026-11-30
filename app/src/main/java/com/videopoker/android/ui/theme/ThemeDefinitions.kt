@@ -10,11 +10,13 @@ enum class CardDeck(
 ) {
     MODERN("modern", "Modern Crest", "Custom court & crest back", "cards"),
     VINTAGE_CREST("vintage_crest", "Vintage Crest", "Traditional court & lattice back", "cards_classic"),
-    MIRROR_CREST("mirror_crest", "Mirror Crest", "Reversible court & sphere back", "cards_mirror");
+    ROYAL_SPHERE("royal_sphere", "Royal Sphere", "Regal courts & glass sphere back", "cards_royal_sphere");
 
     companion object {
-        fun fromId(id: String?): CardDeck =
-            entries.firstOrNull { it.id == id } ?: MODERN
+        fun fromId(id: String?): CardDeck = when (id) {
+            "mirror_crest" -> ROYAL_SPHERE
+            else -> entries.firstOrNull { it.id == id } ?: MODERN
+        }
     }
 }
 
