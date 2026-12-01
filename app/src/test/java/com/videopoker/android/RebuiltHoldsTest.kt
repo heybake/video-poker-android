@@ -13,8 +13,8 @@ import java.io.File
 
 /**
  * Verifies Issues #30, #31, #32, and #33:
- * - all 41 built JSON game assets parse cleanly
- * - all hold rule ids (including the 6 new kicker/ace rules) resolve in HoldCatalogue
+ * - all 42 built JSON game assets parse cleanly
+ * - all hold rule ids (including kicker/ace rules) resolve in HoldCatalogue
  * - StrategyEngine evaluates having.extra_card (three-of-a-kind + kicker) and quad kickers accurately
  * - spot checks across updated families (suited_ak_aq_aj, pair_of_aces, kicker holds) match expectations
  */
@@ -29,9 +29,9 @@ class RebuiltHoldsTest {
     }
 
     @Test
-    fun all41GameAssetsResolveEveryRuleIdInHoldCatalogue() {
+    fun all42GameAssetsResolveEveryRuleIdInHoldCatalogue() {
         val files = gamesDir.listFiles { _, name -> name.endsWith("_built.json") }?.sortedBy { it.name }.orEmpty()
-        assertEquals(41, files.size)
+        assertEquals(42, files.size)
 
         for (file in files) {
             val config = loadGame(file.name)
@@ -146,5 +146,45 @@ class RebuiltHoldsTest {
         val pairAcesIdx = db965.strategyRules.indexOfFirst { it.id == "pair_of_aces" }
         val expectedId = if (pairAcesIdx in 0 until twoPairIdx) "pair_of_aces" else "two_pair"
         assertEquals(expectedId, StrategyEngine.evaluateHoldChoices(aa559, db965).first().ruleId)
+    }
+
+    @Test
+    fun tripleTripleBonusHoldCatalogueAndRulesEvaluateAccurately() {
+        val expectedLabels = mapOf(
+            "three_2s_3s_4s_with_ace_kicker" to "Three 2s-4s + Ace",
+            "three_2s_3s_4s" to "Three 2s-4s",
+            "pair_2s_3s_4s_with_ace" to "Pair 2s-4s + Ace"
+        )
+        for ((id, shortLabel) in expectedLabels) {
+            val info = HoldCatalogue.getInfo(id)
+            assertEquals(shortLabel, info.shortLabel)
+            assertNotEquals(id.replace("_", " "), info.label)
+        }
+
+        val ttb95 = loadGame("triple_triple_bonus_9_5_built.json")
+
+        // 2 2 2 3 A -> three_2s_3s_4s_with_ace_kicker keeps the three 2s and the Ace
+        val tripsWithAceAndThree = listOf("2s", "2h", "2d", "3c", "As").map { Card.fromString(it) }
+        val topAce = StrategyEngine.evaluateHoldChoices(tripsWithAceAndThree, ttb95).first()
+        assertEquals("three_2s_3s_4s_with_ace_kicker", topAce.ruleId)
+        assertEquals(listOf(true, true, true, false, true), topAce.holdMask)
+
+        // 2 2 2 3 4 -> three_2s_3s_4s_with_kicker keeps the three 2s and the first 2-4 kicker
+        val tripsWithLowKickers = listOf("2s", "2h", "2d", "3c", "4s").map { Card.fromString(it) }
+        val topLow = StrategyEngine.evaluateHoldChoices(tripsWithLowKickers, ttb95).first()
+        assertEquals("three_2s_3s_4s_with_kicker", topLow.ruleId)
+        assertEquals(listOf(true, true, true, true, false), topLow.holdMask)
+
+        // 2 2 A 9 7 -> pair_2s_3s_4s_with_ace keeps the pair of 2s and the Ace
+        val pairWithAce = listOf("2s", "2h", "As", "9d", "7c").map { Card.fromString(it) }
+        val topPairAce = StrategyEngine.evaluateHoldChoices(pairWithAce, ttb95).first()
+        assertEquals("pair_2s_3s_4s_with_ace", topPairAce.ruleId)
+        assertEquals(listOf(true, true, true, false, false), topPairAce.holdMask)
+
+        // 2 2 2 5 5 -> three_2s_3s_4s breaks the full house and keeps only the three 2s
+        val fullHouseLowTrips = listOf("2s", "2h", "2d", "5c", "5s").map { Card.fromString(it) }
+        val topBreakFh = StrategyEngine.evaluateHoldChoices(fullHouseLowTrips, ttb95).first()
+        assertEquals("three_2s_3s_4s", topBreakFh.ruleId)
+        assertEquals(listOf(true, true, true, false, false), topBreakFh.holdMask)
     }
 }

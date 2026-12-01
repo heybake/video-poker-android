@@ -461,6 +461,8 @@ object StrategyEngine {
             "royal_flush" -> "ROYAL FLUSH"
             "straight_flush" -> "STRAIGHT FLUSH"
             "four_aces_with_2_3_4" -> "4 ACES W/ 2,3,4"
+            "four_2s_3s_4s_with_ace" -> "4 2S,3S,4S W/ ACE"
+            "four_2s_3s_4s_with_2_3_4" -> "4 2S,3S,4S W/ 2,3,4"
             "four_2s_3s_4s_with_a_thru_4" -> "4 2,3,4s W/ A-4"
             "four_aces" -> "FOUR ACES"
             "four_2s_3s_4s" -> "FOUR 2s, 3s, 4s"
@@ -494,6 +496,10 @@ object StrategyEngine {
             v.startsWith("triple_double_bonus_") -> {
                 val pt = v.removePrefix("triple_double_bonus_").replace("_", "/")
                 Pair("Triple Double Bonus", pt)
+            }
+            v.startsWith("triple_triple_bonus_") -> {
+                val pt = v.removePrefix("triple_triple_bonus_").replace("_", "/")
+                Pair("Triple Triple Bonus", pt)
             }
             v.startsWith("triple_bonus_plus_") -> {
                 val pt = v.removePrefix("triple_bonus_plus_").replace("_", "/")

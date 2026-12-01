@@ -139,4 +139,62 @@ class EngineTest {
         assertEquals(listOf(0, 1, 2, 3), topChoice.keptIndexes)
         assertTrue(topChoice.description.contains("Two pair"))
     }
+
+    @Test
+    fun testSplitLowKickerClassificationAndFallback() {
+        val ttbPayKeys = setOf(
+            "four_aces_with_2_3_4",
+            "four_2s_3s_4s_with_ace",
+            "four_2s_3s_4s_with_2_3_4",
+            "four_aces",
+            "four_2s_3s_4s",
+            "four_5s_thru_k"
+        )
+        val tdbPayKeys = setOf(
+            "four_aces_with_2_3_4",
+            "four_2s_3s_4s_with_a_thru_4",
+            "four_aces",
+            "four_2s_3s_4s",
+            "four_5s_thru_k"
+        )
+
+        val deucesWithAce = listOf("2h", "2s", "2d", "2c", "As").map { Card.fromString(it) }
+        val threesWithFour = listOf("3h", "3s", "3d", "3c", "4s").map { Card.fromString(it) }
+        val foursWithKing = listOf("4h", "4s", "4d", "4c", "Kd").map { Card.fromString(it) }
+
+        assertEquals(HandRank.FOUR_2S_3S_4S_WITH_ACE, HandClassifier.classifyHand(deucesWithAce, ttbPayKeys))
+        assertEquals(HandRank.FOUR_2S_3S_4S_WITH_2_3_4, HandClassifier.classifyHand(threesWithFour, ttbPayKeys))
+        assertEquals(HandRank.FOUR_2S_3S_4S, HandClassifier.classifyHand(foursWithKing, ttbPayKeys))
+
+        assertEquals(HandRank.FOUR_2S_3S_4S_WITH_A_THRU_4, HandClassifier.classifyHand(deucesWithAce, tdbPayKeys))
+        assertEquals(HandRank.FOUR_2S_3S_4S_WITH_A_THRU_4, HandClassifier.classifyHand(threesWithFour, tdbPayKeys))
+    }
+
+    @Test
+    fun testTripleTripleBonusConfigAndPayouts() {
+        val jsonFile = File("src/main/assets/games/triple_triple_bonus_9_5_built.json")
+        assertTrue(jsonFile.exists())
+
+        val json = JsonParser.parseString(jsonFile.readText()).asJsonObject
+        val config = StrategyEngine.parseGameConfig(json)
+
+        assertEquals("triple_triple_bonus_9_5", config.variant)
+        assertEquals("Triple Triple Bonus", config.familyName)
+        assertEquals("9/5", config.payTableLabel)
+        assertEquals(98.6087, config.returnPercentage, 0.001)
+        assertEquals(14, config.payTable.rows.size)
+
+        assertEquals(4000, config.payTable.getPayout("four_aces_with_2_3_4", 5))
+        assertEquals(4000, config.payTable.getPayout("four_2s_3s_4s_with_ace", 5))
+        assertEquals(2000, config.payTable.getPayout("four_2s_3s_4s_with_2_3_4", 5))
+        assertEquals(800, config.payTable.getPayout("four_aces", 5))
+        assertEquals(400, config.payTable.getPayout("four_2s_3s_4s", 5))
+        assertEquals(250, config.payTable.getPayout("four_5s_thru_k", 5))
+        assertEquals(45, config.payTable.getPayout("full_house", 5))
+        assertEquals(25, config.payTable.getPayout("flush", 5))
+        assertEquals(15, config.payTable.getPayout("straight", 5))
+
+        assertEquals(800, config.payTable.getPayout("four_2s_3s_4s_with_ace", 1))
+        assertEquals(400, config.payTable.getPayout("four_2s_3s_4s_with_2_3_4", 1))
+    }
 }

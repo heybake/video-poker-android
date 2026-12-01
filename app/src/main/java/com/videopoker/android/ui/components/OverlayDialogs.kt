@@ -358,6 +358,7 @@ private fun MoreGamesContent(
         "Double Double Bonus",
         "Triple Bonus Plus",
         "Triple Double Bonus",
+        "Triple Triple Bonus",
         "Super Aces Bonus",
         "White Hot Aces",
         "USA Poker",

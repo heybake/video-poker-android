@@ -63,6 +63,10 @@ object HandClassifier {
                 candidates.add(HandRank.FOUR_ACES)
             } else if (quadRank in setOf('2', '3', '4')) {
                 if (kickerRank in setOf('A', '2', '3', '4')) {
+                    candidates.add(
+                        if (kickerRank == 'A') HandRank.FOUR_2S_3S_4S_WITH_ACE
+                        else HandRank.FOUR_2S_3S_4S_WITH_2_3_4
+                    )
                     candidates.add(HandRank.FOUR_2S_3S_4S_WITH_A_THRU_4)
                 }
                 candidates.add(HandRank.FOUR_2S_3S_4S)
