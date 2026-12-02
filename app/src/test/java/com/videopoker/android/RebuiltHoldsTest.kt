@@ -187,4 +187,36 @@ class RebuiltHoldsTest {
         assertEquals("three_2s_3s_4s", topBreakFh.ruleId)
         assertEquals(listOf(true, true, true, false, false), topBreakFh.holdMask)
     }
+
+    @Test
+    fun flushAndOutsideStraightTiersEvaluateAccurately() {
+        val expectedLabels = mapOf(
+            "3_to_flush_2_high" to "3 to a flush (2+ high)",
+            "3_to_flush_1_high" to "3 to a flush (1 high)",
+            "3_to_flush_0_high" to "3 to a flush (no high)",
+            "3_to_outside_straight_2_high" to "3 to an outside straight (2+ high)",
+            "3_to_outside_straight_1_high" to "3 to an outside straight (1 high)",
+            "3_to_outside_straight_0_high" to "3 to an outside straight (no high)"
+        )
+        for ((id, shortLabel) in expectedLabels) {
+            val info = HoldCatalogue.getInfo(id)
+            assertEquals(shortLabel, info.shortLabel)
+            assertNotEquals(id.replace("_", " "), info.label)
+        }
+
+        val db107 = loadGame("double_bonus_10_7_built.json")
+        val usa35 = loadGame("usa_poker_35_built.json")
+
+        // 3 to flush with 2 high cards -> 3_to_flush_2_high keeps the 3 suited cards
+        val threeFlush2High = listOf("Kh", "Qh", "4h", "8c", "2d").map { Card.fromString(it) }
+        val topFlush2 = StrategyEngine.evaluateHoldChoices(threeFlush2High, db107).first()
+        assertEquals("3_to_flush_2_high", topFlush2.ruleId)
+        assertEquals(listOf(true, true, true, false, false), topFlush2.holdMask)
+
+        // 3 to flush with 0 high cards (no pair/straight draw) -> 3_to_flush_0_high in USA Poker 35
+        val threeFlush0High = listOf("9h", "6h", "2h", "8c", "4d").map { Card.fromString(it) }
+        val topFlush0 = StrategyEngine.evaluateHoldChoices(threeFlush0High, usa35).first()
+        assertEquals("3_to_flush_0_high", topFlush0.ruleId)
+        assertEquals(listOf(true, true, true, false, false), topFlush0.holdMask)
+    }
 }

@@ -28,8 +28,8 @@
       "jacks_or_better": 21.0558,
       "non_paying_hands": 55.4256
     },
-    "built_list_rtp": 95.9261,
-    "loss_vs_perfect_pct": 0.0425
+    "built_list_rtp": 95.9272,
+    "loss_vs_perfect_pct": 0.0415
   },
   "paytable": {
     "royal_flush": 800,
@@ -115,8 +115,8 @@
     { "id": "three_of_a_kind", "query": { "group_by": "rank", "having": { "count": 3 } }, "hold": "matching_group", "ev": 4.4089 },
     { "id": "high_pair", "query": { "group_by": "rank", "having": { "count": 2, "in_ranks": ["J", "Q", "K", "A"] } }, "hold": "matching_group", "ev": 1.3216 },
     { "id": "3_to_royal_flush", "query": { "group_by": "suit", "having": { "count": 3, "in_ranks": ["T", "J", "Q", "K", "A"] } }, "hold": "matching_group", "ev": 1.3259 },
-    { "id": "4_to_flush", "query": { "group_by": "suit", "having": { "count": 4 } }, "hold": "matching_group", "ev": 1.0255 },
     { "id": "akqj_unsuited", "query": { "exact_ranks": ["A", "K", "Q", "J"], "suited": false }, "hold": "matching_cards", "ev": 0.5957 },
+    { "id": "4_to_flush", "query": { "group_by": "suit", "having": { "count": 4 } }, "hold": "matching_group", "ev": 1.0255 },
     { "id": "4_to_outside_straight", "query": { "sequence": { "length": 4, "gaps": 0, "span": 4, "outside": true } }, "hold": "matching_sequence", "ev": 0.7171 },
     { "id": "low_pair", "query": { "group_by": "rank", "having": { "count": 2, "in_ranks": ["2", "3", "4", "5", "6", "7", "8", "9", "T"] } }, "hold": "matching_group", "ev": 0.7114 },
     { "id": "3_to_straight_flush_type_2_high", "query": { "group_by": "suit", "having": { "count": 3, "sequence": { "length": 3, "gaps": 2, "span": 5, "min_high_cards": 2 } } }, "hold": "matching_group", "ev": 0.5628 },
@@ -126,12 +126,12 @@
     { "id": "suited_qj", "query": { "group_by": "suit", "having": { "count": 2, "exact_ranks": ["Q", "J"] } }, "hold": "matching_group", "ev": 0.5409 },
     { "id": "suited_kq_kj", "query": { "group_by": "suit", "having": { "count": 2, "match_any": [["K", "Q"], ["K", "J"]] } }, "hold": "matching_group", "ev": 0.5245 },
     { "id": "3_to_straight_flush_type_3_ace", "query": { "group_by": "suit", "having": { "count": 3, "in_ranks": ["A", "2", "3", "4", "5"], "must_include": "A" } }, "hold": "matching_group", "ev": 0.4619 },
-    { "id": "kqj_unsuited", "query": { "exact_ranks": ["K", "Q", "J"] }, "hold": "matching_cards", "ev": 0.482 },
     { "id": "suited_ak_aq_aj", "query": { "group_by": "suit", "having": { "count": 2, "match_any": [["A", "K"], ["A", "Q"], ["A", "J"]] } }, "hold": "matching_group", "ev": 0.5146 },
     { "id": "4_to_inside_straight_2_high", "query": { "sequence": { "length": 4, "gaps": 1, "span": 5, "high_cards": 2 } }, "hold": "matching_sequence", "ev": 0.4681 },
+    { "id": "3_to_outside_straight_2_high", "query": { "sequence": { "length": 3, "gaps": 0, "span": 3, "outside": true, "min_high_cards": 2 } }, "hold": "matching_sequence", "ev": 0.4583 },
     { "id": "single_ace", "query": { "exact_ranks": ["A"] }, "hold": "matching_cards", "ev": 0.4624 },
     { "id": "3_to_straight_flush_type_2_low", "query": { "group_by": "suit", "having": { "count": 3, "sequence": { "length": 3, "gaps": 1, "span": 4, "high_cards": 0 } } }, "hold": "matching_group", "ev": 0.4575 },
-    { "id": "qj_unsuited", "query": { "exact_ranks": ["Q", "J"] }, "hold": "matching_cards", "ev": 0.4451 },
+    { "id": "qj_unsuited", "query": { "exact_ranks": ["Q", "J"] }, "hold": "matching_cards", "ev": 0.4471 },
     { "id": "kq_kj_unsuited", "query": { "match_any": [["K", "Q"], ["K", "J"]] }, "hold": "matching_cards", "ev": 0.4316 },
     { "id": "suited_kt", "query": { "group_by": "suit", "having": { "count": 2, "exact_ranks": ["K", "T"] } }, "hold": "matching_group", "ev": 0.4009 },
     { "id": "suited_qt", "query": { "group_by": "suit", "having": { "count": 2, "exact_ranks": ["Q", "T"] } }, "hold": "matching_group", "ev": 0.4172 },
