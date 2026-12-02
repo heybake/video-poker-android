@@ -27,7 +27,9 @@
       "two_pair": 12.247,
       "jacks_or_better": 21.105,
       "non_paying_hands": 55.3633
-    }
+    },
+    "built_list_rtp": 96.9792,
+    "loss_vs_perfect_pct": 0.0412
   },
   "paytable": {
     "royal_flush": 800,
@@ -102,6 +104,7 @@
     { "id": "three_aces", "query": { "group_by": "rank", "having": { "count": 3, "in_ranks": ["A"] } }, "hold": "matching_group", "ev": 16.2559 },
     { "id": "four_2s_3s_4s_with_kicker", "query": { "group_by": "rank", "having": { "count": 4, "in_ranks": ["2", "3", "4"] }, "kicker": { "in_ranks": ["A", "2", "3", "4"] } }, "hold": "all", "ev": 400.0 },
     { "id": "three_2s_3s_4s_with_kicker", "query": { "group_by": "rank", "having": { "count": 3, "in_ranks": ["2", "3", "4"], "extra_card": { "in_ranks": ["A", "2", "3", "4"] } } }, "hold": "matching_group", "ev": 10.9095 },
+    { "id": "three_2s_3s_4s", "query": { "group_by": "rank", "having": { "count": 3, "in_ranks": ["2", "3", "4"] } }, "hold": "matching_group", "ev": 9.2994 },
     { "id": "full_house", "query": { "group_by": "rank", "having_counts": [3, 2] }, "hold": "all", "ev": 9.0 },
     { "id": "flush", "query": { "group_by": "suit", "having": { "count": 5 } }, "hold": "all", "ev": 5.0 },
     { "id": "4_to_straight_flush_open", "query": { "group_by": "suit", "having": { "count": 4, "sequence": { "length": 4, "gaps": 0, "span": 4, "outside": true } } }, "hold": "matching_group", "ev": 3.4062 },
@@ -109,7 +112,7 @@
     { "id": "pair_of_aces", "query": { "group_by": "rank", "having": { "count": 2, "in_ranks": ["A"] } }, "hold": "matching_group", "ev": 2.0814 },
     { "id": "four_of_a_kind", "query": { "group_by": "rank", "having": { "count": 4 } }, "hold": "matching_group", "ev": 88.0319 },
     { "id": "two_pair", "query": { "group_by": "rank", "having_counts": [2, 2] }, "hold": "matching_groups", "ev": 1.6809 },
-    { "id": "three_of_a_kind", "query": { "group_by": "rank", "having": { "count": 3 } }, "hold": "matching_group", "ev": 5.2128 },
+    { "id": "three_of_a_kind", "query": { "group_by": "rank", "having": { "count": 3 } }, "hold": "matching_group", "ev": 4.4699 },
     { "id": "high_pair", "query": { "group_by": "rank", "having": { "count": 2, "in_ranks": ["J", "Q", "K", "A"] } }, "hold": "matching_group", "ev": 1.3317 },
     { "id": "3_to_royal_flush", "query": { "group_by": "suit", "having": { "count": 3, "in_ranks": ["T", "J", "Q", "K", "A"] } }, "hold": "matching_group", "ev": 1.3259 },
     { "id": "4_to_flush", "query": { "group_by": "suit", "having": { "count": 4 } }, "hold": "matching_group", "ev": 1.0255 },

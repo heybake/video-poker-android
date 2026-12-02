@@ -92,10 +92,10 @@ class RebuiltHoldsTest {
         assertEquals("three_2s_3s_4s_with_kicker", topThreeA9.ruleId)
         assertEquals(listOf(true, true, true, true, false), topThreeA9.holdMask)
 
-        // 4. 3 3 3 K 9 -> falls through to plain three_of_a_kind (keeps 3s only)
+        // 4. 3 3 3 K 9 -> matches three_2s_3s_4s (keeps 3s only)
         val threeK9 = listOf("3s", "3h", "3d", "Kc", "9s").map { Card.fromString(it) }
         val topThreeK9 = StrategyEngine.evaluateHoldChoices(threeK9, tdb96).first()
-        assertEquals("three_of_a_kind", topThreeK9.ruleId)
+        assertEquals("three_2s_3s_4s", topThreeK9.ruleId)
         assertEquals(listOf(true, true, true, false, false), topThreeK9.holdMask)
 
         // 5. A A A 2 3 -> holds three aces plus ONLY the FIRST kicker in deal order (2, not 3)

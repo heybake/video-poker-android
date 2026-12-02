@@ -26,8 +26,8 @@
       "jacks_or_better": 21.1699,
       "non_paying_hands": 55.2732
     },
-    "built_list_rtp": 98.4584,
-    "loss_vs_perfect_pct": 0.0368
+    "built_list_rtp": 98.468,
+    "loss_vs_perfect_pct": 0.0272
   },
   "paytable": {
     "royal_flush": 800,
@@ -93,6 +93,7 @@
   },
   "hold_priority_list": [
     { "id": "straight_flush", "query": { "group_by": "suit", "having": { "count": 5, "sequence": { "length": 5, "gaps": 0, "span": 5 } } }, "hold": "all", "ev": 152.0 },
+    { "id": "three_2s_3s_4s", "query": { "group_by": "rank", "having": { "count": 3, "in_ranks": ["2", "3", "4"] } }, "hold": "matching_group", "ev": 8.2843 },
     { "id": "three_aces", "query": { "group_by": "rank", "having": { "count": 3, "in_ranks": ["A"] } }, "hold": "matching_group", "ev": 13.3907 },
     { "id": "4_to_royal_flush", "query": { "group_by": "suit", "having": { "count": 4, "in_ranks": ["T", "J", "Q", "K", "A"] } }, "hold": "matching_group", "ev": 18.6672 },
     { "id": "full_house", "query": { "group_by": "rank", "having_counts": [3, 2] }, "hold": "all", "ev": 8.0 },
@@ -103,7 +104,7 @@
     { "id": "pair_of_aces", "query": { "group_by": "rank", "having": { "count": 2, "in_ranks": ["A"] } }, "hold": "matching_group", "ev": 1.9635 },
     { "id": "two_pair", "query": { "group_by": "rank", "having_counts": [2, 2] }, "hold": "matching_groups", "ev": 1.5957 },
     { "id": "four_of_a_kind", "query": { "group_by": "rank", "having": { "count": 4 } }, "hold": "matching_group", "ev": 80.7692 },
-    { "id": "three_of_a_kind", "query": { "group_by": "rank", "having": { "count": 3 } }, "hold": "matching_group", "ev": 6.05 },
+    { "id": "three_of_a_kind", "query": { "group_by": "rank", "having": { "count": 3 } }, "hold": "matching_group", "ev": 5.3053 },
     { "id": "high_pair", "query": { "group_by": "rank", "having": { "count": 2, "in_ranks": ["J", "Q", "K", "A"] } }, "hold": "matching_group", "ev": 1.4359 },
     { "id": "3_to_royal_flush", "query": { "group_by": "suit", "having": { "count": 3, "in_ranks": ["T", "J", "Q", "K", "A"] } }, "hold": "matching_group", "ev": 1.3476 },
     { "id": "4_to_flush", "query": { "group_by": "suit", "having": { "count": 4 } }, "hold": "matching_group", "ev": 1.0255 },
