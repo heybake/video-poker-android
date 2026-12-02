@@ -194,7 +194,51 @@ class EngineTest {
         assertEquals(25, config.payTable.getPayout("flush", 5))
         assertEquals(15, config.payTable.getPayout("straight", 5))
 
-        assertEquals(800, config.payTable.getPayout("four_2s_3s_4s_with_ace", 1))
+        assertEquals(listOf(250, 500, 750, 1000, 4000), (1..5).map { config.payTable.getPayout("royal_flush", it) })
+        assertEquals(listOf(800, 1600, 2400, 3200, 4000), (1..5).map { config.payTable.getPayout("four_aces_with_2_3_4", it) })
+        assertEquals(listOf(800, 1600, 2400, 3200, 4000), (1..5).map { config.payTable.getPayout("four_2s_3s_4s_with_ace", it) })
         assertEquals(400, config.payTable.getPayout("four_2s_3s_4s_with_2_3_4", 1))
+    }
+
+    @Test
+    fun testStandardAndDdb1To5CoinRoyalPayouts() {
+        for (fileName in listOf("jacks_or_better_9_6_built.json", "double_double_bonus_9_6_built.json")) {
+            val jsonFile = File("src/main/assets/games/$fileName")
+            assertTrue(jsonFile.exists())
+            val config = StrategyEngine.parseGameConfig(JsonParser.parseString(jsonFile.readText()).asJsonObject)
+            assertEquals(listOf(250, 500, 750, 1000, 4000), (1..5).map { config.payTable.getPayout("royal_flush", it) })
+        }
+
+        val ddbJson = JsonParser.parseString(File("src/main/assets/games/double_double_bonus_9_6_built.json").readText()).asJsonObject
+        val ddbConfig = StrategyEngine.parseGameConfig(ddbJson)
+        assertEquals(listOf(400, 800, 1200, 1600, 2000), (1..5).map { ddbConfig.payTable.getPayout("four_aces_with_2_3_4", it) })
+    }
+
+    @Test
+    fun testTripleDoubleBonus1To5CoinPayouts() {
+        val jsonFile = File("src/main/assets/games/triple_double_bonus_9_6_built.json")
+        assertTrue(jsonFile.exists())
+        val config = StrategyEngine.parseGameConfig(JsonParser.parseString(jsonFile.readText()).asJsonObject)
+
+        assertEquals(listOf(400, 800, 1200, 1600, 4000), (1..5).map { config.payTable.getPayout("royal_flush", it) })
+        assertEquals(listOf(400, 800, 1200, 1600, 4000), (1..5).map { config.payTable.getPayout("four_aces_with_2_3_4", it) })
+        assertEquals(listOf(400, 800, 1200, 1600, 2000), (1..5).map { config.payTable.getPayout("four_2s_3s_4s_with_a_thru_4", it) })
+    }
+
+    @Test
+    fun testNonStandardRoyalValueStaysLinear() {
+        val customJson = JsonParser.parseString(
+            """
+            {
+              "variant": "custom_test",
+              "paytable": {
+                "royal_flush": 1000,
+                "jacks_or_better": 1
+              }
+            }
+            """.trimIndent()
+        ).asJsonObject
+        val config = StrategyEngine.parseGameConfig(customJson)
+        assertEquals(listOf(1000, 2000, 3000, 4000, 5000), (1..5).map { config.payTable.getPayout("royal_flush", it) })
     }
 }

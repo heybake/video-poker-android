@@ -15,6 +15,43 @@ import com.videopoker.android.data.models.StrategyRule
  */
 object StrategyEngine {
 
+    private const val MAX_BET = 5
+    private const val ROYAL_KEY = "royal_flush"
+    private const val ACES_234_KEY = "four_aces_with_2_3_4"
+    private const val SPLIT_LOW_KICKER_KEY = "four_2s_3s_4s_with_ace"
+    private const val FILE_ROYAL_VALUE = 800
+    private const val ROYAL_PER_COIN = 250
+    private const val TRIPLE_DOUBLE_PER_COIN = 400
+
+    /**
+     * Return true for a Triple Double Bonus style table where 4 Aces with 2, 3, 4 shares the 800
+     * max-bet royal multiplier. Tables with split low kickers (Triple Triple Bonus) pay 250/coin
+     * on the 1-4 coin royal and 800/coin on 4 Aces with 2, 3, 4.
+     */
+    fun isTripleDoubleBonus(paytable: Map<String, Int>): Boolean {
+        return paytable[ROYAL_KEY] == FILE_ROYAL_VALUE &&
+            paytable[ACES_234_KEY] == FILE_ROYAL_VALUE &&
+            SPLIT_LOW_KICKER_KEY !in paytable
+    }
+
+    /**
+     * Return total credits won for [classification] at [credits] (1..5), accounting for the
+     * 5-coin royal / TDB bonus jump when the config uses the 800 per-coin max-bet encoding.
+     */
+    fun creditsWon(paytable: Map<String, Int>, classification: String, credits: Int): Int {
+        val multiplier = paytable[classification] ?: 0
+        if (credits < MAX_BET && multiplier == FILE_ROYAL_VALUE) {
+            if (classification == ROYAL_KEY) {
+                val perCoin = if (isTripleDoubleBonus(paytable)) TRIPLE_DOUBLE_PER_COIN else ROYAL_PER_COIN
+                return perCoin * credits
+            }
+            if (classification == ACES_234_KEY && isTripleDoubleBonus(paytable)) {
+                return TRIPLE_DOUBLE_PER_COIN * credits
+            }
+        }
+        return multiplier * credits
+    }
+
     /**
      * Parse a built game JSON into a [GameConfig].
      */
@@ -42,11 +79,12 @@ object StrategyEngine {
         val payRows = mutableListOf<PayTableRow>()
         val baseMults = mutableMapOf<String, Int>()
         ptObj?.entrySet()?.forEach { entry ->
+            baseMults[entry.key] = entry.value.asInt
+        }
+        ptObj?.entrySet()?.forEach { entry ->
             val key = entry.key
-            val baseVal = entry.value.asInt
-            baseMults[key] = baseVal
-            val values = (1..5).map { coin ->
-                if (key == "royal_flush" && coin == 5) 4000 else baseVal * coin
+            val values = (1..MAX_BET).map { coin ->
+                creditsWon(baseMults, key, coin)
             }
             val label = formatHandLabel(key)
             payRows.add(PayTableRow(key, label, values))
