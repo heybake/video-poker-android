@@ -134,12 +134,19 @@ class PlayedGameLogTest {
         PlayedGameLog.zipSessionFolder(log.runDir, zipDest)
         ZipFile(zipDest).use { zf ->
             val names = zf.entries().toList().map { it.name }.toSet()
-            assertTrue("${log.runDir.name}/CSV/session_0001.csv" in names)
-            assertTrue("${log.runDir.name}/played_hands.csv" in names)
-            assertTrue("${log.runDir.name}/game_info.json" in names)
-            assertTrue("${log.runDir.name}/session_summary.csv" in names)
-            assertTrue("${log.runDir.name}/batch_summary.txt" in names)
-            assertTrue("${log.runDir.name}/batch_summary.json" in names)
+            val prefix = "Played_Hands/${log.runDir.name}/"
+            assertTrue(names.isNotEmpty())
+            names.forEach { entry ->
+                assertTrue(entry.startsWith(prefix))
+                assertTrue(!entry.startsWith("/"))
+                assertTrue(".." !in entry.split("/"))
+            }
+            assertTrue("${prefix}CSV/session_0001.csv" in names)
+            assertTrue("${prefix}played_hands.csv" in names)
+            assertTrue("${prefix}game_info.json" in names)
+            assertTrue("${prefix}session_summary.csv" in names)
+            assertTrue("${prefix}batch_summary.txt" in names)
+            assertTrue("${prefix}batch_summary.json" in names)
         }
     }
 

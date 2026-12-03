@@ -645,7 +645,7 @@ class PlayedGameLog(
                     .filter { it.isFile && !it.name.endsWith(".tmp") }
                     .forEach { file ->
                         val rel = file.relativeTo(sessionDir).invariantSeparatorsPath
-                        val entry = ZipEntry("$rootName/$rel")
+                        val entry = ZipEntry("Played_Hands/$rootName/$rel")
                         zos.putNextEntry(entry)
                         file.inputStream().use { input -> input.copyTo(zos) }
                         zos.closeEntry()

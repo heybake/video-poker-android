@@ -978,7 +978,7 @@ private fun OptionsPlayModePane(
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = "Save a .zip to Downloads/VideoPokerSessions or Share to PC, then unzip into Workbench output.",
+            text = "Save a .zip to Downloads/VideoPokerSessions or Share to PC, then upload via Workbench Restore from Backup (or unzip into Notebook).",
             color = Color(0xFFB0A495),
             fontSize = (9f * scale).sp
         )
