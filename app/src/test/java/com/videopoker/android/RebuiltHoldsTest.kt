@@ -219,4 +219,72 @@ class RebuiltHoldsTest {
         assertEquals("3_to_flush_0_high", topFlush0.ruleId)
         assertEquals(listOf(true, true, true, false, false), topFlush0.holdMask)
     }
+
+    @Test
+    fun doubleInsideStraightDealOrderSymmetryAndCaps() {
+        val ddb95 = loadGame("double_double_bonus_9_5_built.json")
+        val dealA = listOf("5h", "7s", "8s", "3h", "4c").map { Card.fromString(it) }
+        val dealB = listOf("3h", "4c", "5h", "7s", "8s").map { Card.fromString(it) }
+
+        val rule41Query = ddb95.strategyRules[40].query
+        val (firstMatchedA, firstCardsA) = StrategyEngine.evaluateQuery(dealA, rule41Query)
+        assertTrue(firstMatchedA)
+        assertEquals(listOf("5h", "7s", "8s", "4c").map { Card.fromString(it) }, firstCardsA)
+
+        val choicesA = StrategyEngine.evaluateHoldChoices(dealA, ddb95)
+        val choicesB = StrategyEngine.evaluateHoldChoices(dealB, ddb95)
+        assertEquals(listOf("4_to_inside_straight_0_high", "4_to_inside_straight_0_high", "discard_all"), choicesA.map { it.ruleId })
+        assertEquals(listOf("4_to_inside_straight_0_high", "4_to_inside_straight_0_high", "discard_all"), choicesB.map { it.ruleId })
+        assertEquals(listOf(true, true, false), choicesA.map { it.isTopChoice })
+        assertEquals(listOf(true, true, false), choicesB.map { it.isTopChoice })
+        assertEquals(listOf(41, 41, 42), choicesA.map { it.slot })
+        assertEquals(listOf(41, 41, 42), choicesB.map { it.slot })
+        assertEquals(
+            setOf(listOf(true, true, true, false, true), listOf(true, true, false, true, true)),
+            choicesA.take(2).map { it.holdMask }.toSet()
+        )
+        assertEquals(
+            setOf(listOf(true, true, true, true, false), listOf(false, true, true, true, true)),
+            choicesB.take(2).map { it.holdMask }.toSet()
+        )
+
+        // Tied rows count toward maxChoices.
+        assertEquals(2, StrategyEngine.evaluateHoldChoices(dealA, ddb95, maxChoices = 2).size)
+    }
+
+    @Test
+    fun matchAnyOptionsDoNotTieAndSuitedSequencesEnumerateAll() {
+        val bp65 = loadGame("bonus_poker_6_5_built.json")
+        val akqRule = bp65.strategyRules.first { it.id == "ak_aq_aj_unsuited" }
+        val akqDeal = listOf("As", "Kd", "Qc", "9h", "2s").map { Card.fromString(it) }
+        val akqSets = StrategyEngine.evaluateQueryAll(akqDeal, akqRule.query)
+        assertEquals(listOf(listOf(akqDeal[0], akqDeal[1])), akqSets)
+
+        val suitedSeqQuery = JsonParser.parseString(
+            """{"group_by":"suit","having":{"count":3,"sequence":{"length":3,"gaps":0,"span":3,"outside":true}}}"""
+        ).asJsonObject
+        val suitedDeal = listOf("4s", "5s", "6s", "7s", "9s").map { Card.fromString(it) }
+        val suitedSets = StrategyEngine.evaluateQueryAll(suitedDeal, suitedSeqQuery)
+        assertEquals(
+            listOf(suitedDeal.subList(0, 3), suitedDeal.subList(1, 4)),
+            suitedSets
+        )
+    }
+
+    @Test
+    fun fourToInsideStraightThreeHighEdgeCase() {
+        val bp65 = loadGame("bonus_poker_6_5_built.json")
+        val deal = listOf("9s", "Jh", "Qd", "Kc", "As").map { Card.fromString(it) }
+        val bpChoices = StrategyEngine.evaluateHoldChoices(deal, bp65)
+        assertEquals("akqj_unsuited", bpChoices.first().ruleId)
+
+        val stripped = bp65.copy(strategyRules = bp65.strategyRules.filter { it.id != "akqj_unsuited" })
+        val noAkqj = StrategyEngine.evaluateHoldChoices(deal, stripped)
+        val threeHigh = noAkqj.filter { it.ruleId == "4_to_inside_straight_3_high" }
+        assertEquals(2, threeHigh.size)
+        assertEquals(
+            setOf(listOf(true, true, true, true, false), listOf(false, true, true, true, true)),
+            threeHigh.map { it.holdMask }.toSet()
+        )
+    }
 }

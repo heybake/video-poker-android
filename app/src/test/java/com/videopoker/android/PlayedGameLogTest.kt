@@ -142,4 +142,36 @@ class PlayedGameLogTest {
             assertTrue("${log.runDir.name}/batch_summary.json" in names)
         }
     }
+
+    @Test
+    fun testTiedTopHoldLogsIsTopHeldAndRuleId() {
+        val jsonFile = File("src/main/assets/games/double_double_bonus_9_5_built.json")
+        val game = StrategyEngine.parseGameConfig(JsonParser.parseString(jsonFile.readText()).asJsonObject, jsonFile.name)
+        val root = tempFolder.newFolder("tied_top_log")
+        val startedAt = LocalDateTime.of(2026, 12, 3, 9, 0, 0)
+        val log = PlayedGameLog(game, root, 10000L, startedAt, 0.25, 5)
+
+        val dealt = listOf("5h", "7s", "8s", "3h", "4c").map { Card.fromString(it) }
+        val choices = StrategyEngine.evaluateHoldChoices(dealt, game, maxChoices = Int.MAX_VALUE)
+        val altMask = listOf(true, true, false, true, true)
+        log.recordHand(
+            dealt = dealt,
+            heldMask = altMask,
+            drawn = listOf(Card.fromString("6c")),
+            finalCards = listOf("5h", "7s", "6c", "3h", "4c").map { Card.fromString(it) },
+            classification = "straight",
+            creditsPlayed = 5,
+            denominationCents = 25L,
+            creditsWon = 20,
+            trainingLevel = "practice",
+            allHoldChoices = choices,
+            finishedAt = startedAt.plusSeconds(10),
+            wentBroke = false
+        )
+
+        val simCsv = File(File(log.runDir, "CSV"), "session_0001.csv").readLines()
+        val playedCsv = File(log.runDir, "played_hands.csv").readLines()
+        assertTrue(simCsv[1].contains(",4_to_inside_straight_0_high,"))
+        assertEquals(listOf("1", "practice", "4_to_inside_straight_0_high", "1", "4_to_inside_straight_0_high", "41", "42"), playedCsv[1].split(","))
+    }
 }

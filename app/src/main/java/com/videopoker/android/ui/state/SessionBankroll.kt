@@ -13,6 +13,12 @@ enum class MistakeSeverity {
     MAJOR
 }
 
+data class PracticeHoldAssessment(
+    val didMakeTopChoice: Boolean,
+    val isSuboptimal: Boolean,
+    val mistakeSeverity: MistakeSeverity?
+)
+
 /**
  * A settled point on the Session Bankroll timeline at [handNumber].
  *
@@ -111,6 +117,24 @@ object SessionBankrollTracker {
             max(0.0, topChoice.expectedValue - OFF_LIST_DISCARD_FACTOR * discardAllEv)
         }
         return classifyEvLoss(evLoss)
+    }
+
+    fun assessPracticeHold(
+        allChoices: List<HoldChoice>,
+        heldMask: List<Boolean>,
+        discardAllEv: Double?
+    ): PracticeHoldAssessment {
+        val topChoice = allChoices.firstOrNull()
+        if (topChoice == null) {
+            return PracticeHoldAssessment(didMakeTopChoice = false, isSuboptimal = false, mistakeSeverity = null)
+        }
+        val didMakeTopChoice = allChoices.any { it.isTopChoice && it.holdMask == heldMask }
+        if (didMakeTopChoice) {
+            return PracticeHoldAssessment(didMakeTopChoice = true, isSuboptimal = false, mistakeSeverity = null)
+        }
+        val matchedChoice = allChoices.firstOrNull { it.holdMask == heldMask }
+        val severity = evaluateMistakeSeverity(topChoice, matchedChoice, discardAllEv)
+        return PracticeHoldAssessment(didMakeTopChoice = false, isSuboptimal = true, mistakeSeverity = severity)
     }
 
     fun onCashInserted(

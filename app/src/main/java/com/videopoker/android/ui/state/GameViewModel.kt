@@ -644,15 +644,15 @@ class GameViewModel @JvmOverloads constructor(
         val minWager = settlement.allLines.size * minDenom
         val wentBroke = (newCashBalance * 100.0).roundToLong() < (minWager * 100.0).roundToLong()
 
-        val topChoice = pendingAllHoldChoices.firstOrNull()
-        val isSuboptimal = (topChoice != null && settlement.heldMask != topChoice.holdMask)
-        val mistakeSeverity = if (isSuboptimal) {
-            val matchedChoice = pendingAllHoldChoices.firstOrNull { it.holdMask == settlement.heldMask }
-            val discardAllEv = settlement.game.strategyRules.lastOrNull { it.id == "discard_all" }?.ev
-            SessionBankrollTracker.evaluateMistakeSeverity(topChoice, matchedChoice, discardAllEv)
-        } else {
-            null
-        }
+        val discardAllEv = settlement.game.strategyRules.lastOrNull { it.id == "discard_all" }?.ev
+        val assessment = SessionBankrollTracker.assessPracticeHold(
+            allChoices = pendingAllHoldChoices,
+            heldMask = settlement.heldMask,
+            discardAllEv = discardAllEv
+        )
+        val didMakeTopChoice = assessment.didMakeTopChoice
+        val isSuboptimal = assessment.isSuboptimal
+        val mistakeSeverity = assessment.mistakeSeverity
 
         if (currentSnapshot.isRecordingSession) {
             logSessionHand(
@@ -690,7 +690,7 @@ class GameViewModel @JvmOverloads constructor(
                 cashBalance = settledBalance,
                 totalHandsPlayed = s.totalHandsPlayed + 1,
                 handsAtCurrentDenom = s.handsAtCurrentDenom + 1,
-                practiceMadeTopChoice = (topChoice != null && settlement.heldMask == topChoice.holdMask),
+                practiceMadeTopChoice = didMakeTopChoice,
                 showPracticePlot = false,
                 bankrollHistory = SessionBankrollTracker.onHandSettled(
                     history = s.bankrollHistory,
@@ -1323,16 +1323,16 @@ class GameViewModel @JvmOverloads constructor(
         }
 
         val currentSnapshot = _uiState.value
-        val topChoice = pendingAllHoldChoices.firstOrNull() ?: currentSnapshot.holdChoices.firstOrNull()
-        val didMakeTopChoice = (topChoice != null && heldMask == topChoice.holdMask)
-        val isSuboptimal = (topChoice != null && !didMakeTopChoice)
-        val mistakeSeverity = if (isSuboptimal) {
-            val matchedChoice = pendingAllHoldChoices.firstOrNull { it.holdMask == heldMask }
-            val discardAllEv = game.strategyRules.lastOrNull { it.id == "discard_all" }?.ev
-            SessionBankrollTracker.evaluateMistakeSeverity(topChoice, matchedChoice, discardAllEv)
-        } else {
-            null
-        }
+        val activeChoices = if (pendingAllHoldChoices.isNotEmpty()) pendingAllHoldChoices else currentSnapshot.holdChoices
+        val discardAllEv = game.strategyRules.lastOrNull { it.id == "discard_all" }?.ev
+        val assessment = SessionBankrollTracker.assessPracticeHold(
+            allChoices = activeChoices,
+            heldMask = heldMask,
+            discardAllEv = discardAllEv
+        )
+        val didMakeTopChoice = assessment.didMakeTopChoice
+        val isSuboptimal = assessment.isSuboptimal
+        val mistakeSeverity = assessment.mistakeSeverity
 
         val newCashBalance = currentSnapshot.cashBalance + wonCash
         val minDenom = game.denominations.minOrNull() ?: denom

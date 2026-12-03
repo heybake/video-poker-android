@@ -135,17 +135,20 @@ object StrategyEngine {
 
         val seenMasks = mutableSetOf<List<Boolean>>()
         val choices = mutableListOf<HoldChoice>()
+        var topSlot: Int? = null
 
         for ((ruleIndex, rule) in gameConfig.strategyRules.withIndex()) {
-            val (matched, matchingCards) = evaluateQuery(deal, rule.query)
-            if (matched) {
+            val matchingCardSets = evaluateQueryAll(deal, rule.query)
+            for (matchingCards in matchingCardSets) {
                 val mask = projectHoldMask(deal, rule.hold, matchingCards)
                 if (seenMasks.add(mask)) {
+                    val slot = ruleIndex + 1
+                    if (topSlot == null) topSlot = slot
                     val row = choices.size + 1
                     val keptIndices = deal.indices.filter { mask[it] }
                     val keptCards = keptIndices.map { deal[it] }
                     val desc = generateDescription(rule.id, mask, keptCards)
-                    val isTop = (choices.isEmpty())
+                    val isTop = (slot == topSlot)
 
                     choices.add(
                         HoldChoice(
@@ -157,7 +160,7 @@ object StrategyEngine {
                             description = desc,
                             expectedValue = rule.ev ?: 0.0,
                             isTopChoice = isTop,
-                            slot = ruleIndex + 1,
+                            slot = slot,
                             hasEv = (rule.ev != null)
                         )
                     )
@@ -165,6 +168,7 @@ object StrategyEngine {
                     if (choices.size >= maxChoices) break
                 }
             }
+            if (choices.size >= maxChoices) break
         }
 
         // If no rule matched, fallback to Discard All
@@ -204,11 +208,27 @@ object StrategyEngine {
     }
 
     /**
-     * Evaluates a Query DSL block against a 5-card deal.
+     * Evaluates a Query DSL block against a 5-card deal (first match).
      */
     fun evaluateQuery(deal: List<Card>, query: JsonObject): Pair<Boolean, List<Card>> {
+        val matches = evaluateQueryMatches(deal, query, firstOnly = true)
+        return if (matches.isNotEmpty()) Pair(true, matches.first()) else Pair(false, emptyList())
+    }
+
+    /**
+     * Returns every distinct card subset in a 5-card deal matching a Query DSL block.
+     */
+    fun evaluateQueryAll(deal: List<Card>, query: JsonObject): List<List<Card>> {
+        return evaluateQueryMatches(deal, query, firstOnly = false)
+    }
+
+    private fun evaluateQueryMatches(
+        deal: List<Card>,
+        query: JsonObject,
+        firstOnly: Boolean
+    ): List<List<Card>> {
         if (query.get("any")?.asBoolean == true) {
-            return Pair(true, emptyList())
+            return listOf(emptyList())
         }
 
         if (query.has("group_by")) {
@@ -216,25 +236,24 @@ object StrategyEngine {
             val having = query.getAsJsonObject("having")
             val havingCounts = query.getAsJsonArray("having_counts")?.map { it.asInt }
 
-            val (matched, cards) = matchGroupBy(deal, groupBy, having, havingCounts)
-            if (!matched) return Pair(false, emptyList())
+            val groupMatches = findGroupByMatches(deal, groupBy, having, havingCounts, firstOnly)
+            if (groupMatches.isEmpty()) return emptyList()
 
             if (query.has("kicker")) {
                 val (kMatched, _) = matchKicker(deal, query.getAsJsonObject("kicker"))
-                if (!kMatched) return Pair(false, emptyList())
-                return Pair(true, deal)
+                if (!kMatched) return emptyList()
+                return listOf(deal)
             }
-            return Pair(true, cards)
+            return groupMatches
         }
 
         if (query.has("sequence")) {
-            val (matched, cards) = matchSequence(deal, query.getAsJsonObject("sequence"))
-            if (matched) return Pair(true, cards)
-            return Pair(false, emptyList())
+            return findSequenceMatches(deal, query.getAsJsonObject("sequence"), firstOnly)
         }
 
         if (query.has("kicker")) {
-            return matchKicker(deal, query.getAsJsonObject("kicker"))
+            val (kMatched, kCards) = matchKicker(deal, query.getAsJsonObject("kicker"))
+            return if (kMatched) listOf(kCards) else emptyList()
         }
 
         if (query.has("exact_ranks") || query.has("match_any")) {
@@ -243,23 +262,24 @@ object StrategyEngine {
                 inner.asJsonArray.map { it.asString }
             }
             val suited = query.get("suited")?.let { if (it.isJsonNull) null else it.asBoolean }
-            return matchRankSets(deal, exactRanks, matchAny, suited)
+            return findRankSetMatches(deal, exactRanks, matchAny, suited, firstOnly)
         }
 
         if (query.has("having_counts")) {
             val havingCounts = query.getAsJsonArray("having_counts").map { it.asInt }
-            return matchGroupBy(deal, "rank", null, havingCounts)
+            return findGroupByMatches(deal, "rank", null, havingCounts, firstOnly)
         }
 
-        return Pair(false, emptyList())
+        return emptyList()
     }
 
-    private fun matchGroupBy(
+    private fun findGroupByMatches(
         deal: List<Card>,
         groupBy: String,
         having: JsonObject?,
-        havingCounts: List<Int>?
-    ): Pair<Boolean, List<Card>> {
+        havingCounts: List<Int>?,
+        firstOnly: Boolean
+    ): List<List<Card>> {
         val groups = mutableMapOf<String, MutableList<Card>>()
         for (c in deal) {
             val key = if (groupBy == "rank") c.rank.toString() else c.suit.toString()
@@ -278,18 +298,19 @@ object StrategyEngine {
         if (effHavingCounts != null) {
             val sortedGroups = groups.values.sortedByDescending { it.size }
             val reqLen = effHavingCounts.size
-            if (sortedGroups.size < reqLen) return Pair(false, emptyList())
+            if (sortedGroups.size < reqLen) return emptyList()
             val actualSizes = sortedGroups.take(reqLen).map { it.size }
-            if (actualSizes != effHavingCounts) return Pair(false, emptyList())
+            if (actualSizes != effHavingCounts) return emptyList()
 
             val matchedSet = sortedGroups.take(reqLen).flatten().toSet()
-            return Pair(true, deal.filter { it in matchedSet })
+            return listOf(deal.filter { it in matchedSet })
         }
 
         if (having == null || having.entrySet().isEmpty()) {
-            return Pair(false, emptyList())
+            return emptyList()
         }
 
+        val matches = mutableListOf<List<Card>>()
         for ((key, bCards) in groups) {
             var candidateCards: List<Card> = bCards.toList()
 
@@ -329,40 +350,50 @@ object StrategyEngine {
                 if (!anyMatched) continue
             }
 
-            if (having.has("sequence")) {
-                val (seqMatched, seqCards) = matchSequence(candidateCards, having.getAsJsonObject("sequence"))
-                if (!seqMatched) continue
-                candidateCards = seqCards
+            val seqCandidates = if (having.has("sequence")) {
+                val seqs = findSequenceMatches(candidateCards, having.getAsJsonObject("sequence"), firstOnly)
+                if (seqs.isEmpty()) continue
+                seqs
+            } else {
+                listOf(candidateCards)
             }
 
-            if (having.has("count")) {
-                val targetCount = having.get("count").asInt
-                if (candidateCards.size != targetCount) continue
+            for (seqCards in seqCandidates) {
+                var subCards = seqCards
+                if (having.has("count")) {
+                    val targetCount = having.get("count").asInt
+                    if (subCards.size != targetCount) continue
+                }
+
+                if (having.has("extra_card")) {
+                    val extraConfig = having.getAsJsonObject("extra_card")
+                    val extraInRanks = extraConfig?.getAsJsonArray("in_ranks")?.map { it.asString } ?: emptyList()
+                    val matchedSet = subCards.toSet()
+                    val extra = deal.firstOrNull { it !in matchedSet && it.rank.toString() in extraInRanks } ?: continue
+                    subCards = subCards + extra
+                }
+
+                val highCount = subCards.count { it.isHigh }
+                if (having.has("min_high_cards") && highCount < having.get("min_high_cards").asInt) continue
+                if (having.has("max_high_cards") && highCount > having.get("max_high_cards").asInt) continue
+                if (having.has("high_cards") && highCount != having.get("high_cards").asInt) continue
+
+                val matchedInDeal = deal.filter { it in subCards }
+                if (firstOnly) return listOf(matchedInDeal)
+                matches.add(matchedInDeal)
             }
-
-            if (having.has("extra_card")) {
-                val extraConfig = having.getAsJsonObject("extra_card")
-                val extraInRanks = extraConfig?.getAsJsonArray("in_ranks")?.map { it.asString } ?: emptyList()
-                val matchedSet = candidateCards.toSet()
-                val extra = deal.firstOrNull { it !in matchedSet && it.rank.toString() in extraInRanks } ?: continue
-                candidateCards = candidateCards + extra
-            }
-
-            val highCount = candidateCards.count { it.isHigh }
-            if (having.has("min_high_cards") && highCount < having.get("min_high_cards").asInt) continue
-            if (having.has("max_high_cards") && highCount > having.get("max_high_cards").asInt) continue
-            if (having.has("high_cards") && highCount != having.get("high_cards").asInt) continue
-
-            val matchedInDeal = deal.filter { it in candidateCards }
-            return Pair(true, matchedInDeal)
         }
 
-        return Pair(false, emptyList())
+        return matches
     }
 
-    private fun matchSequence(cards: List<Card>, seqConfig: JsonObject): Pair<Boolean, List<Card>> {
+    private fun findSequenceMatches(
+        cards: List<Card>,
+        seqConfig: JsonObject,
+        firstOnly: Boolean
+    ): List<List<Card>> {
         val targetLen = seqConfig.get("length").asInt
-        if (cards.size < targetLen) return Pair(false, emptyList())
+        if (cards.size < targetLen) return emptyList()
 
         val targetGaps = seqConfig.get("gaps")?.let { if (it.isJsonNull) null else it.asInt }
         val targetSpan = seqConfig.get("span")?.let { if (it.isJsonNull) null else it.asInt }
@@ -371,6 +402,7 @@ object StrategyEngine {
         val maxHigh = seqConfig.get("max_high_cards")?.let { if (it.isJsonNull) null else it.asInt }
         val highExact = seqConfig.get("high_cards")?.let { if (it.isJsonNull) null else it.asInt }
 
+        val matches = mutableListOf<List<Card>>()
         val combos = getCombinations(cards, targetLen)
         for (combo in combos) {
             val ranks = combo.map { it.rank }
@@ -416,19 +448,23 @@ object StrategyEngine {
                 if (maxHigh != null && highCount > maxHigh) continue
                 if (highExact != null && highCount != highExact) continue
 
-                return Pair(true, cards.filter { it in combo })
+                val matched = cards.filter { it in combo }
+                if (firstOnly) return listOf(matched)
+                matches.add(matched)
+                break
             }
         }
 
-        return Pair(false, emptyList())
+        return matches
     }
 
-    private fun matchRankSets(
+    private fun findRankSetMatches(
         deal: List<Card>,
         exactRanks: List<String>?,
         matchAny: List<List<String>>?,
-        suited: Boolean?
-    ): Pair<Boolean, List<Card>> {
+        suited: Boolean?,
+        firstOnly: Boolean
+    ): List<List<Card>> {
         val candidateRankLists = mutableListOf<List<String>>()
         if (exactRanks != null) {
             candidateRankLists.add(exactRanks)
@@ -438,20 +474,27 @@ object StrategyEngine {
 
         for (targetRanks in candidateRankLists) {
             val targetCount = targetRanks.size
+            val sortedTarget = targetRanks.sorted()
+            val optionMatches = mutableListOf<List<Card>>()
             val combos = getCombinations(deal, targetCount)
             for (combo in combos) {
                 val comboRanks = combo.map { it.rank.toString() }.sorted()
-                if (comboRanks != targetRanks.sorted()) continue
+                if (comboRanks != sortedTarget) continue
 
                 val uniqueSuits = combo.map { it.suit }.distinct().size
                 if (suited == true && uniqueSuits != 1) continue
                 if (suited == false && uniqueSuits < 2) continue
 
-                return Pair(true, deal.filter { it in combo })
+                val matched = deal.filter { it in combo }
+                if (firstOnly) return listOf(matched)
+                optionMatches.add(matched)
             }
+
+            // match_any options are ordered highest-EV-first (e.g. AK > AQ > AJ); stop on first matching option.
+            if (optionMatches.isNotEmpty()) return optionMatches
         }
 
-        return Pair(false, emptyList())
+        return emptyList()
     }
 
     private fun matchKicker(deal: List<Card>, kickerConfig: JsonObject): Pair<Boolean, List<Card>> {

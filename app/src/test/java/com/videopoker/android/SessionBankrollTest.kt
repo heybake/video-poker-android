@@ -219,4 +219,48 @@ class SessionBankrollTest {
         assertEquals(1, stats.majorCount)
         assertEquals("Mistakes: 3 (75.0%)", SessionBankrollTracker.formatMistakesLabel(history))
     }
+
+    @Test
+    fun `assessPracticeHold accepts any tied top choice with zero mistake`() {
+        val topA = HoldChoice(
+            row = 1,
+            ruleId = "4_to_inside_straight_0_high",
+            holdMask = listOf(true, true, true, false, true),
+            keptIndexes = listOf(0, 1, 2, 4),
+            keptCards = listOf(Card('5', 'h'), Card('7', 's'), Card('8', 's'), Card('4', 'c')),
+            description = "4 to an inside straight (no high)",
+            expectedValue = 0.3404,
+            isTopChoice = true,
+            slot = 41,
+            hasEv = true
+        )
+        val topB = topA.copy(
+            row = 2,
+            holdMask = listOf(true, true, false, true, true),
+            keptIndexes = listOf(0, 1, 3, 4),
+            keptCards = listOf(Card('5', 'h'), Card('7', 's'), Card('3', 'h'), Card('4', 'c'))
+        )
+        val discard = topA.copy(
+            row = 3,
+            ruleId = "discard_all",
+            holdMask = listOf(false, false, false, false, false),
+            keptIndexes = emptyList(),
+            keptCards = emptyList(),
+            description = "Discard all",
+            expectedValue = 0.3245,
+            isTopChoice = false,
+            slot = 42
+        )
+        val allChoices = listOf(topA, topB, discard)
+
+        val secondTop = SessionBankrollTracker.assessPracticeHold(allChoices, topB.holdMask, 0.3245)
+        assertTrue(secondTop.didMakeTopChoice)
+        assertFalse(secondTop.isSuboptimal)
+        assertNull(secondTop.mistakeSeverity)
+
+        val nonTop = SessionBankrollTracker.assessPracticeHold(allChoices, discard.holdMask, 0.3245)
+        assertFalse(nonTop.didMakeTopChoice)
+        assertTrue(nonTop.isSuboptimal)
+        assertEquals(MistakeSeverity.MINOR, nonTop.mistakeSeverity)
+    }
 }

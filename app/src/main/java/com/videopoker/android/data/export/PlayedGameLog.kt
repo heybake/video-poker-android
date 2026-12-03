@@ -152,7 +152,7 @@ class PlayedGameLog(
         }
         appendLine(File(File(runDir, "CSV"), "session_0001.csv"), rowToCsvLine(simRow))
 
-        val isTopHeld = if (topChoice != null && topChoice.holdMask == mask) "1" else "0"
+        val isTopHeld = if (topChoice != null && allHoldChoices.any { it.isTopChoice && it.holdMask == mask }) "1" else "0"
         val playedRow = listOf(
             hands.toString(),
             trainingLevel,

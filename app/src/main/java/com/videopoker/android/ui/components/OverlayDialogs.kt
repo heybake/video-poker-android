@@ -2939,7 +2939,11 @@ private fun CompleteHoldListContent(
     val rules = game?.strategyRules ?: emptyList()
     val totalRules = rules.size
     val matchedChoicesBySlot = remember(holdChoices) {
-        holdChoices.associateBy { it.slot }
+        buildMap<Int, HoldChoice> {
+            for (choice in holdChoices) {
+                putIfAbsent(choice.slot, choice)
+            }
+        }
     }
     val topMatchedSpot = holdChoices.firstOrNull()?.slot ?: 1
     val initialScrollIndex = (topMatchedSpot - 2).coerceIn(0, (totalRules - 1).coerceAtLeast(0))
